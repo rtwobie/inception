@@ -1,0 +1,63 @@
+services:
+
+  mariadb:
+    # We can either use 'build' or 'image'. 'image' will directly 
+    # download from docker hub, but since we use our own 
+    # image we use 'build' instead.
+    container_name: mariadb
+    build: ./mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_DATADIR: ${MARIADB_DATADIR} 
+    volumes:
+      - mariadb-data:${MARIADB_DATADIR}
+    networks:
+      - internal-network
+
+  # wordpress:
+  #   build: ./wordpress
+  #   environment:
+  #     WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST}
+  #     WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+  #     WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+  #     WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+  #   volumes:
+  #     - wordpress-data:/var/www/html
+  #   networks:
+  #     - internal-network
+
+  # # TODO: TLSv1.2/v1.3
+  # nginx:
+  #   build: ./nginx
+  #   # Only nginx needs ports since this will be the entry point for the host.
+  #   ports:
+  #     - "443:80"
+  #   volumes:
+  #     # NOTE: nginx and WordPress share the same files so they use the same
+  #     # volume. Additionally, 'ro' means read only. Since nginx only needs to
+  #     # serve the files it doesn't need write access.
+  #     - wordpress-data:/var/www/html:ro
+  #   networks:
+  #     - internal-network
+
+volumes:
+  mariadb-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/$USER/data/mariadb
+  wordpress-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/$USER/data/wordpress
+
+networks:
+  internal-network:
+    driver: bridge
