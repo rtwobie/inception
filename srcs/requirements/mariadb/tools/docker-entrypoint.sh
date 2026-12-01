@@ -1,5 +1,6 @@
 #!/bin/bash
-set -e
+
+set -euo pipefail
 
 DATADIR="/var/lib/mysql"
 mariadbd_pid=
@@ -41,21 +42,23 @@ wait_for_mariadb() {
 }
 
 setup_database() {
-    echo "Setting up WordPress database..."
-    mariadb -u root <<'EOF'
-CREATE DATABASE IF NOT EXISTS wordpress;
-CREATE USER IF NOT EXISTS 'wpuser'@'%' IDENTIFIED BY 'wppassword';
-GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'%';
+    if ! mariadb -u root -e "USE ${MARIADB_DATABASE};" 2>/dev/null; then
+            echo "Setting up WordPress database..."
+            mariadb -u root <<EOF
+CREATE DATABASE IF NOT EXISTS ${MARIADB_DATABASE};
+CREATE USER IF NOT EXISTS '${MARIADB_USER}'@'%' IDENTIFIED BY '${MARIADB_PASSWORD}';
+GRANT ALL PRIVILEGES ON ${MARIADB_DATABASE}.* TO '${MARIADB_USER}'@'%';
 FLUSH PRIVILEGES;
 EOF
-    echo "Database setup done"
+            echo "Database setup done"
+    fi
 }
 
 initialize_mariadb_database
 
 echo "Starting MariaDB ..."
 # TODO: flags should be set in my.cnf file
-mariadbd-safe --bind-address=0.0.0.0 --skip-networking=0 &
+exec mariadbd-safe --bind-address=0.0.0.0 --skip-networking=0 &
 mariadbd_pid=$!
 wait_for_mariadb
 setup_database

@@ -8,6 +8,7 @@ RUN apk update && \
         wget \
         php85 \
         php85-mysqli \
+        php85-tokenizer \
         php85-iconv \
         php85-phar \
         php85-fpm \

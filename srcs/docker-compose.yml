@@ -1,3 +1,5 @@
+name: inception
+
 services:
 
   mariadb:
@@ -5,44 +7,63 @@ services:
     # download from docker hub, but since we use our own 
     # image we use 'build' instead.
     container_name: mariadb
-    build: ./mariadb
+    build: ./requirements/mariadb
     restart: always
     environment:
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      # MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
       MARIADB_DATABASE: ${MARIADB_DATABASE}
       MARIADB_USER: ${MARIADB_USER}
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
-      MARIADB_DATADIR: ${MARIADB_DATADIR} 
+    # healthcheck:
+    #   test: ["CMD-SHELL", "mariadb -u $${MARIADB_USER} -p $${MARIADB_PASSWORD} $${MARIADB_DATABASE}"]
+    #   interval: 10s
     volumes:
-      - mariadb-data:${MARIADB_DATADIR}
+      - mariadb-data:/var/lib/mysql
     networks:
       - internal-network
 
-  # wordpress:
-  #   build: ./wordpress
-  #   environment:
-  #     WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST}
-  #     WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
-  #     WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
-  #     WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
-  #   volumes:
-  #     - wordpress-data:/var/www/html
-  #   networks:
-  #     - internal-network
+  wordpress:
+    container_name: wordpress
+    build: ./requirements/wordpress
+    restart: always
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
+      WORDPRESS_TITLE: ${WORDPRESS_TITLE}
+      WORDPRESS_ADMIN_USER: ${WORDPRESS_ADMIN_USER}
+      WORDPRESS_ADMIN_PASSWORD: ${WORDPRESS_ADMIN_PASSWORD}
+      WORDPRESS_ADMIN_EMAIL: ${WORDPRESS_ADMIN_EMAIL}
+      WORDPRESS_USER: ${WORDPRESS_USER}
+      WORDPRESS_USER_PASSWORD: ${WORDPRESS_USER_PASSWORD}
+      WORDPRESS_USER_EMAIL: ${WORDPRESS_USER_EMAIL}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    depends_on:
+      mariadb:
+        condition: service_started
+        # restart: true
+    volumes:
+      - wordpress-data:/var/www/html
+    networks:
+      - internal-network
 
-  # # TODO: TLSv1.2/v1.3
-  # nginx:
-  #   build: ./nginx
-  #   # Only nginx needs ports since this will be the entry point for the host.
-  #   ports:
-  #     - "443:80"
-  #   volumes:
-  #     # NOTE: nginx and WordPress share the same files so they use the same
-  #     # volume. Additionally, 'ro' means read only. Since nginx only needs to
-  #     # serve the files it doesn't need write access.
-  #     - wordpress-data:/var/www/html:ro
-  #   networks:
-  #     - internal-network
+  nginx:
+    container_name: nginx
+    build: ./requirements/nginx
+    restart: always
+    # Only nginx needs ports since this will be the entry point for the host.
+    ports:
+      - "443:443"
+    depends_on:
+      wordpress:
+        condition: service_started
+    volumes:
+      # NOTE: nginx and WordPress share the same files so they use the same
+      # volume. Additionally, 'ro' means read only. Since nginx only needs to
+      # serve the files it doesn't need write access.
+      - wordpress-data:/var/www/html:ro
+    networks:
+      - internal-network
 
 volumes:
   mariadb-data:

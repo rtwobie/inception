@@ -4,7 +4,6 @@ set -euo pipefail
 
 WP_PATH=/var/www/html
 
-: "${WP_PATH:?WP_PATH must be set}"
 
 wait_for_mariadb() {
     timeout_sec=30
@@ -47,32 +46,32 @@ if [ ! -f "$WP_PATH/wp-config.php" ]; then
     wait_for_mariadb
 
     # NOTE: We configure wordpress via the CLI instead of the Dashboard in the browser
-    # Create wp-config.php
+    echo "Creating Wordpress config..."
     wp config create \
         --path="$WP_PATH" \
-        --dbname=wordpress \
-        --dbuser=wpuser \
-        --dbpass=wppassword \
+        --dbname="${MARIADB_DATABASE}" \
+        --dbuser="${MARIADB_USER}" \
+        --dbpass="${MARIADB_PASSWORD}" \
         --dbhost=mariadb \
         --allow-root
 fi
 
 if ! wp core is-installed --path="$WP_PATH" --allow-root; then
-    # Install WordPress
+    echo "Installing Wordpress..."
     wp core install \
         --path="$WP_PATH" \
-        --url=localhost \
-        --title="Inception" \
-        --admin_user=myadmin \
-        --admin_password=adminpass \
-        --admin_email=admin@example.com \
+        --url="${DOMAIN_NAME}" \
+        --title="${WORDPRESS_TITLE}" \
+        --admin_user="${WORDPRESS_ADMIN_USER}" \
+        --admin_password="${WORDPRESS_ADMIN_PASSWORD}" \
+        --admin_email="${WORDPRESS_ADMIN_EMAIL}" \
         --allow-root
 
-    # Create editor user
-    wp user create editor editor@example.com \
+    echo "Create editor user..."
+    wp user create "${WORDPRESS_USER}" "${WORDPRESS_USER_EMAIL}" \
         --path="$WP_PATH" \
         --role=editor \
-        --user_pass=editorpass \
+        --user_pass="${WORDPRESS_USER_PASSWORD}" \
         --allow-root
 fi
 
