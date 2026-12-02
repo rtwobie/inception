@@ -13,4 +13,4 @@
 - https://stackoverflow.com/questions/47056062/how-to-connect-nginx-to-php-fpm-using-unix-socket-in-docker
 - https://stackoverflow.com/questions/22111060/what-is-the-difference-between-expose-and-publish-in-docker
 - https://docs.docker.com/compose/how-tos/startup-order/
-
+- https://docs.docker.com/build/building/best-practices/#entrypoint
