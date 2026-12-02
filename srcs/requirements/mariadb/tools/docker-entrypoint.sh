@@ -3,30 +3,13 @@
 set -euo pipefail
 
 DATADIR="/var/lib/mysql"
-mariadbd_pid=
+MARIADB_PID=
 
-signal_terminate_trap() {
-    echo "Caught SIGTERM, shutting down MariaDB..."
-    mariadb-admin shutdown || true
-    [ -n "$mariadbd_pid" ] && wait "$mariadbd_pid" 2>/dev/null || true
-    echo "MariaDB shut down successfully"
-    exit 0
+safe_shutdown() {
+	mariadb-admin shutdown 2>/dev/null || kill "${MARIADB_PID}" 2>/dev/null || true
+	wait "${MARIADB_PID}" 2>/dev/null || true
 }
-trap signal_terminate_trap SIGTERM
-
-initialize_mariadb_database() {
-    if [ -d "$DATADIR/mysql" ]; then
-        echo "MariaDB is already initialized"
-        return
-    fi
-    echo "Initializing MariaDB..."
-    mariadb-install-db \
-        --user=mysql \
-        --datadir="$DATADIR" \
-        --auth-root-authentication-method=socket \
-        --skip-test-db # This will skip creating the test database and the anonymous user
-    echo "MariaDB initialization done"
-}
+trap safe_shutdown EXIT
 
 wait_for_mariadb() {
     echo "Waiting for MariaDB to accept connections..."
@@ -41,27 +24,33 @@ wait_for_mariadb() {
     return 1
 }
 
-setup_database() {
-    if ! mariadb -u root -e "USE ${MARIADB_DATABASE};" 2>/dev/null; then
-            echo "Setting up WordPress database..."
-            mariadb -u root <<EOF
+if [ -d "$DATADIR/mysql" ]; then
+	echo "MariaDB is already initialized"
+else
+	echo "Initializing MariaDB..."
+	mariadb-install-db \
+	--user=mysql \
+	--datadir="$DATADIR" \
+	--auth-root-authentication-method=socket \
+	--skip-test-db # This will skip creating the test database and the anonymous user
+	echo "MariaDB initialization done"
+fi
+
+mariadbd --user=mysql --skip-networking &
+MARIADB_PID=$!
+
+wait_for_mariadb
+
+echo "Setting up WordPress database..."
+mariadb -u root <<EOF
 CREATE DATABASE IF NOT EXISTS ${MARIADB_DATABASE};
 CREATE USER IF NOT EXISTS '${MARIADB_USER}'@'%' IDENTIFIED BY '${MARIADB_PASSWORD}';
 GRANT ALL PRIVILEGES ON ${MARIADB_DATABASE}.* TO '${MARIADB_USER}'@'%';
 FLUSH PRIVILEGES;
 EOF
-            echo "Database setup done"
-    fi
-}
+echo "Database setup done"
 
-initialize_mariadb_database
+safe_shutdown
 
-echo "Starting MariaDB ..."
-# TODO: flags should be set in my.cnf file
-exec mariadbd-safe --bind-address=0.0.0.0 --skip-networking=0 &
-mariadbd_pid=$!
-wait_for_mariadb
-setup_database
-
-echo "MariaDB running; waiting for shutdown..."
-wait "$mariadbd_pid"
+echo "Starting MariaDB server..."
+exec mariadbd

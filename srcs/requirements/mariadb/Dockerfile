@@ -6,11 +6,14 @@ RUN apk update && \
         mariadb \
         mariadb-client
 
+RUN ["mkdir", "-p", "/var/run/mysql/", "/var/lib/mysql/", "/var/log/mysql/"]
+RUN ["chown", "-R", "mysql:mysql", "/var/run/mysql/", "/var/lib/mysql/", "/var/log/mysql/"]
+
 EXPOSE 3306
 
 # NOTE: Keep the COPY instruction after the expensive RUN
 # so building the image is faster
-#COPY ["my.cnf", "/etc/mysql/"]
+COPY ["conf/my.cnf", "/etc/mysql/"]
 COPY ["tools/docker-entrypoint.sh", "/usr/local/bin/"]
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 

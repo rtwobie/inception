@@ -5,14 +5,14 @@ RUN apk update && \
     apk add --no-cache \
         bash \
         curl \
-        wget \
         php85 \
-        php85-mysqli \
-        php85-tokenizer \
-        php85-iconv \
-        php85-phar \
         php85-fpm \
-        php85-pdo_mysql
+        php85-iconv \
+        php85-mysqli \
+        php85-pdo_mysql \
+        php85-phar \
+        php85-tokenizer \
+        wget
 
 # We use wp-cli in `docker-entrypoint.sh` and it will look for a `php`
 # executable. In Alpine, the executable are named with the php version in mind,
