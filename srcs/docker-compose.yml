@@ -51,6 +51,8 @@ services:
     container_name: nginx
     build: ./requirements/nginx
     restart: always
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
     # Only nginx needs ports since this will be the entry point for the host.
     ports:
       - "443:443"
