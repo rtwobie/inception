@@ -13,11 +13,12 @@ trap safe_shutdown EXIT
 
 wait_for_mariadb() {
     echo "Waiting for MariaDB to accept connections..."
-    for _ in $(seq 1 60); do
+    for _ in $(seq 1 15); do
         if mariadb-admin ping --silent 2>/dev/null; then
             echo "MariaDB is up"
             return 0
         fi
+	echo "Couldn't reach MariaDB. Trying again..."
         sleep 1
     done
     echo "MariaDB failed to start in time" >&2
@@ -53,4 +54,4 @@ echo "Database setup done"
 safe_shutdown
 
 echo "Starting MariaDB server..."
-exec mariadbd
+exec mariadbd --user=mysql
