@@ -7,7 +7,9 @@ services:
     # download from docker hub, but since we use our own 
     # image we use 'build' instead.
     container_name: mariadb
+    pull_policy: build
     build: ./requirements/mariadb
+    image: mariadb
     restart: always
     environment:
       # MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
@@ -24,7 +26,9 @@ services:
 
   wordpress:
     container_name: wordpress
+    pull_policy: build
     build: ./requirements/wordpress
+    image: wordpress
     restart: always
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME}
@@ -49,7 +53,9 @@ services:
 
   nginx:
     container_name: nginx
+    pull_policy: build
     build: ./requirements/nginx
+    image: nginx
     restart: always
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME}
