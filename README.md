@@ -36,3 +36,4 @@ While HTTP sends data in plain text, HTTPS will encrypt it first with TLS.
 - https://stackoverflow.com/questions/22111060/what-is-the-difference-between-expose-and-publish-in-docker
 - https://docs.docker.com/compose/how-tos/startup-order/
 - https://docs.docker.com/build/building/best-practices/#entrypoint
+- https://docs.docker.com/engine/swarm/secrets/ - Docker secrets
