@@ -3,6 +3,7 @@
 set -euo pipefail
 
 DATADIR="/var/lib/mysql"
+MARIADB_PASSWORD=$(< /run/secrets/db-password)
 MARIADB_PID=
 
 safe_shutdown() {

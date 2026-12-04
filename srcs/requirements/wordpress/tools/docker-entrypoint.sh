@@ -3,7 +3,9 @@
 set -euo pipefail
 
 WP_PATH=/var/www/html
-
+MARIADB_PASSWORD=$(< /run/secrets/db-password)
+WORDPRESS_ADMIN_PASSWORD=$(< /run/secrets/wp-admin-password)
+WORDPRESS_USER_PASSWORD=$(< /run/secrets/wp-user-password)
 
 wait_for_mariadb() {
     timeout_sec=30
