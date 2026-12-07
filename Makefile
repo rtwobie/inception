@@ -3,6 +3,7 @@ SRCS := srcs
 all: up
 
 up:
+	# Start Containers and Run (build images if not already built)
 	@docker-compose -f $(SRCS)/docker-compose.yml up -d
 
 down:
@@ -14,14 +15,11 @@ start:
 stop:
 	@docker-compose -f $(SRCS)/docker-compose.yml stop
 
-status:
-	@docker-compose -f $(SRCS)/docker-compose.yml ps
-
-reset: down
+clean:
 	@docker-compose -f $(SRCS)/docker-compose.yml down -v --rmi all
 
-re:
-	${MAKE} reset
+rebuild:
+	${MAKE} clean
 	${MAKE} all
 
-.PHONY: all up down start stop status reset re
+.PHONY: all up down start stop clean rebuild
