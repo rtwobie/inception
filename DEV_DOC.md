@@ -115,3 +115,11 @@ WordPress writes.
 2. Rebuild: `make rebuild` (or `make clean && make`).
 3. Verify: `docker compose -f srcs/docker-compose.yml ps` and re-check the
    service (e.g. `curl -k -I https://example.42.fr`).
+
+## Additional Checks
+Check TLSv1.2/v1.3 works (refuse other versions):
+```
+openssl s_client -connect example.42.fr:443 -tls1_2 </dev/null
+openssl s_client -connect example.42.fr:443 -tls1_3 </dev/null
+openssl s_client -connect example.42.fr:443 -tls1_1 -provider legacy -provider default -cipher "DEFAULT@SECLEVEL=0" </dev/null 2>&1
+```
