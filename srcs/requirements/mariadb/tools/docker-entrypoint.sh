@@ -55,4 +55,4 @@ echo "Database setup done"
 safe_shutdown
 
 echo "Starting MariaDB server..."
-exec mariadbd --user=mysql
+exec mariadbd --user=mysql --port=${MARIADB_PORT}

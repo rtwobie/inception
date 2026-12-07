@@ -9,8 +9,6 @@ RUN apk update && \
 RUN ["mkdir", "-p", "/var/run/mysql/", "/var/lib/mysql/", "/var/log/mysql/"]
 RUN ["chown", "-R", "mysql:mysql", "/var/run/mysql/", "/var/lib/mysql/", "/var/log/mysql/"]
 
-EXPOSE 3306
-
 # NOTE: Keep the COPY instruction after the expensive RUN
 # so building the image is faster
 COPY ["conf/my.cnf", "/etc/mysql/"]

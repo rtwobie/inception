@@ -3,8 +3,8 @@ name: inception
 services:
 
   mariadb:
-    # We can either use 'build' or 'image'. 'image' will directly 
-    # download from docker hub, but since we use our own 
+    # We can either use 'build' or 'image'. 'image' will directly
+    # download from docker hub, but since we use our own
     # image we use 'build' instead.
     container_name: mariadb
     pull_policy: build
@@ -12,6 +12,7 @@ services:
     image: mariadb
     restart: always
     environment:
+      MARIADB_PORT: ${MARIADB_PORT:-3306}
       MARIADB_DATABASE: ${MARIADB_DATABASE}
       MARIADB_USER: ${MARIADB_USER}
     volumes:
@@ -29,11 +30,14 @@ services:
     restart: always
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME}
+      NGINX_PORT: ${NGINX_PORT:-443}
+      WORDPRESS_PORT: ${WORDPRESS_PORT:-9000}
       WORDPRESS_TITLE: ${WORDPRESS_TITLE}
       WORDPRESS_ADMIN_USER: ${WORDPRESS_ADMIN_USER}
       WORDPRESS_ADMIN_EMAIL: ${WORDPRESS_ADMIN_EMAIL}
       WORDPRESS_USER: ${WORDPRESS_USER}
       WORDPRESS_USER_EMAIL: ${WORDPRESS_USER_EMAIL}
+      MARIADB_PORT: ${MARIADB_PORT}
       MARIADB_DATABASE: ${MARIADB_DATABASE}
       MARIADB_USER: ${MARIADB_USER}
     depends_on:
@@ -56,10 +60,11 @@ services:
     image: nginx
     restart: always
     environment:
+      NGINX_PORT: ${NGINX_PORT:-443}
       DOMAIN_NAME: ${DOMAIN_NAME}
     # Only nginx needs ports since this will be the entry point for the host.
     ports:
-      - "443:443"
+      - ${NGINX_PORT:-443}:${NGINX_PORT:-443}
     depends_on:
       wordpress:
         condition: service_started

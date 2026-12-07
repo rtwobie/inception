@@ -11,7 +11,7 @@ wait_for_mariadb() {
     timeout_sec=30
     start_time=$SECONDS
 
-    until (echo > /dev/tcp/mariadb/3306) >/dev/null 2>&1; do
+    until (echo > /dev/tcp/mariadb/${MARIADB_PORT}) >/dev/null 2>&1; do
     if [ $((SECONDS - start_time)) -ge "$timeout_sec" ]; then
         echo "Timed out after ${timeout_sec}s waiting for mariadb:3306" >&2
         exit 1
@@ -35,7 +35,7 @@ fi
 # To test if the the cli works
 #wp --info
 
-if [ ! -f "$WP_PATH/wp-config.php" ]; then 
+if [ ! -f "$WP_PATH/wp-config.php" ]; then
     echo "Downloading WordPress..."
     wget -q https://wordpress.org/latest.tar.gz -P /tmp
     tar -C /tmp -xzf /tmp/latest.tar.gz
@@ -54,7 +54,7 @@ if [ ! -f "$WP_PATH/wp-config.php" ]; then
         --dbname="${MARIADB_DATABASE}" \
         --dbuser="${MARIADB_USER}" \
         --dbpass="${MARIADB_PASSWORD}" \
-        --dbhost=mariadb \
+        --dbhost=mariadb:${MARIADB_PORT} \
         --allow-root
 fi
 
@@ -62,7 +62,7 @@ if ! wp core is-installed --path="$WP_PATH" --allow-root; then
     echo "Installing Wordpress..."
     wp core install \
         --path="$WP_PATH" \
-        --url="${DOMAIN_NAME}" \
+        --url="https://${DOMAIN_NAME}:${NGINX_PORT}" \
         --title="${WORDPRESS_TITLE}" \
         --admin_user="${WORDPRESS_ADMIN_USER}" \
         --admin_password="${WORDPRESS_ADMIN_PASSWORD}" \
