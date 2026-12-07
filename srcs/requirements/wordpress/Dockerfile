@@ -1,4 +1,4 @@
-FROM alpine:3.23.8
+FROM alpine:3.24.4
 
 RUN apk update && \
     apk add --no-cache \
