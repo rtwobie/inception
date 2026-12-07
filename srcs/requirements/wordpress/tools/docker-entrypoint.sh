@@ -13,10 +13,10 @@ wait_for_mariadb() {
 
     until (echo > /dev/tcp/mariadb/${MARIADB_PORT}) >/dev/null 2>&1; do
     if [ $((SECONDS - start_time)) -ge "$timeout_sec" ]; then
-        echo "Timed out after ${timeout_sec}s waiting for mariadb:3306" >&2
+        echo "Timed out after ${timeout_sec}s waiting for mariadb:${MARIADB_PORT}" >&2
         exit 1
     fi
-    echo "Waiting for mariadb:3306..."
+    echo "Waiting for mariadb:${MARIADB_PORT}..."
     sleep 3
     done
 }
@@ -35,7 +35,7 @@ fi
 # To test if the the cli works
 #wp --info
 
-if [ ! -f "$WP_PATH/wp-config.php" ]; then
+if [ -z "$(ls -A "$WP_PATH")" ]; then
     echo "Downloading WordPress..."
     wget -q https://wordpress.org/latest.tar.gz -P /tmp
     tar -C /tmp -xzf /tmp/latest.tar.gz
@@ -44,9 +44,11 @@ if [ ! -f "$WP_PATH/wp-config.php" ]; then
     cp -a /tmp/wordpress/. "$WP_PATH/"
     rm -rf /tmp/wordpress
     echo Download done.
+fi
 
-    wait_for_mariadb
+wait_for_mariadb
 
+if [ ! -f "$WP_PATH/wp-config.php" ]; then
     # NOTE: We configure wordpress via the CLI instead of the Dashboard in the browser
     echo "Creating Wordpress config..."
     wp config create \
@@ -56,6 +58,12 @@ if [ ! -f "$WP_PATH/wp-config.php" ]; then
         --dbpass="${MARIADB_PASSWORD}" \
         --dbhost=mariadb:${MARIADB_PORT} \
         --allow-root
+fi
+
+current_host=$(wp config get DB_HOST --path="$WP_PATH" --allow-root 2>/dev/null || echo "")
+if [ "$current_host" != "mariadb:${MARIADB_PORT}" ]; then
+   echo "Updating WordPress DB host to mariadb:${MARIADB_PORT}..."
+   wp config set DB_HOST "mariadb:${MARIADB_PORT}" --path="$WP_PATH" --allow-root
 fi
 
 if ! wp core is-installed --path="$WP_PATH" --allow-root; then
