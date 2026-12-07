@@ -2,6 +2,8 @@
 
 set -e
 
+envsubst '$NGINX_PORT $WORDPRESS_PORT' < /tmp/nginx.conf.tmpl > /etc/nginx/http.d/default.conf
+
 if [ ! -f "/etc/nginx/ssl/key.pem" ] || [ ! -f "/etc/nginx/ssl/cert.pem" ]; then
 echo "Creating TLS certificate/key..."
 mkdir -p /etc/nginx/ssl

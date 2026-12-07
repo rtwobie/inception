@@ -61,6 +61,7 @@ services:
     restart: always
     environment:
       NGINX_PORT: ${NGINX_PORT:-443}
+      WORDPRESS_PORT: ${WORDPRESS_PORT:-9000}
       DOMAIN_NAME: ${DOMAIN_NAME}
     # Only nginx needs ports since this will be the entry point for the host.
     ports:

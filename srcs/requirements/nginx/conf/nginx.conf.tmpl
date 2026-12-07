@@ -1,5 +1,5 @@
 server {
-	listen 443 ssl;
+	listen ${NGINX_PORT} ssl;
 	server_name rha-le.42.fr;
 	root /var/www/html;
 	index index.php;
@@ -16,6 +16,6 @@ server {
 		include /etc/nginx/fastcgi.conf;
 		fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
 		fastcgi_param PATH_INFO $fastcgi_path_info;
-		fastcgi_pass wordpress:9000;
+		fastcgi_pass wordpress:${WORDPRESS_PORT};
 	}
 }
