@@ -7,6 +7,14 @@ MARIADB_PASSWORD=$(< /run/secrets/db-password)
 WORDPRESS_ADMIN_PASSWORD=$(< /run/secrets/wp-admin-password)
 WORDPRESS_USER_PASSWORD=$(< /run/secrets/wp-user-password)
 
+# Some how explicitly setting 443 could prevent accessing the site,
+# due to redirecting problems
+if [ "${NGINX_PORT}" == "443" ]; then
+    TARGET_URL="https://${DOMAIN_NAME}"
+else
+    TARGET_URL="https://${DOMAIN_NAME}:${NGINX_PORT}"
+fi
+
 wait_for_mariadb() {
     timeout_sec=30
     start_time=$SECONDS
@@ -98,7 +106,7 @@ if ! wp core is-installed --path="$WP_PATH" --allow-root; then
     echo "Installing Wordpress..."
     wp core install \
         --path="$WP_PATH" \
-        --url="https://${DOMAIN_NAME}:${NGINX_PORT}" \
+        --url="${TARGET_URL}" \
         --title="${WORDPRESS_TITLE}" \
         --admin_user="${WORDPRESS_ADMIN_USER}" \
         --admin_password="${WORDPRESS_ADMIN_PASSWORD}" \
@@ -116,12 +124,12 @@ else
 
     echo "Checking if Site URL has changed..."
     current_url=$(wp option get siteurl --path="${WP_PATH}" --allow-root 2>/dev/null || echo "")
-    if [ "$current_url" != "https://${DOMAIN_NAME}:${NGINX_PORT}" ]; then
+    if [ "$current_url" != "${TARGET_URL}" ]; then
         wp option update siteurl \
-            "https://${DOMAIN_NAME}:${NGINX_PORT}" \
+            "${TARGET_URL}" \
             --path="${WP_PATH}" --allow-root
         wp option update home \
-            "https://${DOMAIN_NAME}:${NGINX_PORT}" \
+            "${TARGET_URL}" \
             --path="${WP_PATH}" --allow-root
         echo "Updated URL successful."
     else
