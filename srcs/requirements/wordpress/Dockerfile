@@ -18,9 +18,6 @@ RUN apk update && \
 # so we create a symlink here.
 RUN ln -sf /usr/bin/php85 /usr/bin/php
 
-# Make php accept connections publicly (other Docker containers).
-RUN sed -i 's|^listen = .*|listen = 9000|' /etc/php85/php-fpm.d/www.conf
-
 COPY ["tools/docker-entrypoint.sh", "/usr/local/bin/"]
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 

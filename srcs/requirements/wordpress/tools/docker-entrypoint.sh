@@ -7,6 +7,9 @@ MARIADB_PASSWORD=$(< /run/secrets/db-password)
 WORDPRESS_ADMIN_PASSWORD=$(< /run/secrets/wp-admin-password)
 WORDPRESS_USER_PASSWORD=$(< /run/secrets/wp-user-password)
 
+# Make php accept connections publicly (other Docker containers).
+sed -i "s|^listen = .*|listen = ${WORDPRESS_PORT}|" /etc/php85/php-fpm.d/www.conf
+
 # Some how explicitly setting 443 could prevent accessing the site,
 # due to redirecting problems
 if [ "${NGINX_PORT}" == "443" ]; then
