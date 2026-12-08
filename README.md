@@ -124,8 +124,9 @@ Each service restarts automatically on crash (`restart: always`).
 AI has helped:
     - in the creation of `README.md`, `USER_DOC.md` and `DEV_DOC.md`
     - in understanding and fixing the syntax of bash scripts
-    - explaining various commands of docker
+    - explaining/demonstrate various commands of docker, wp-cli,
     - finding resources
+    - in debugging
 
 - https://docs.docker.com/learn/content/what-is-a-container/?path=get-started-with-docker-containers#containers-versus-virtual-machines
 - https://howhttpworks.com/guides/https-and-tls - How HTTP and TSL work together
